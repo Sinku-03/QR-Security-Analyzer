@@ -1,0 +1,26 @@
+# ==============================
+# QR Security Analyzer
+# ==============================
+
+# Secret API keys
+.env
+
+# Python virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Uploaded QR images
+uploads/*
+
+# VS Code settings
+.vscode/
+
+# Windows files
+Thumbs.db
+
+# macOS files
+.DS_Store

@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>QR Security Analyzer</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+
+<body>
+
+<div class="container">
+
+    <!-- ====================================== -->
+    <!-- HEADER -->
+    <!-- ====================================== -->
+
+    <div class="header">
+
+        <h1>🛡 QR Security Analyzer</h1>
+
+        <p>
+            Analyze QR codes before opening their links.
+        </p>
+
+    </div>
+
+
+    <!-- ====================================== -->
+    <!-- SCANNER AREA -->
+    <!-- ====================================== -->
+
+    <div class="scanner-card">
+
+        <h2>Analyze a QR Code</h2>
+
+        <p class="description">
+            Upload a QR code image or scan one using your camera.
+        </p>
+
+
+        <!-- IMAGE UPLOAD -->
+
+        <div class="upload-section">
+
+            <h3>📁 Upload QR Code</h3>
+
+            <form method="POST"
+                  enctype="multipart/form-data">
+
+                <label class="file-upload">
+
+                    <span>
+                        Select QR Code Image
+                    </span>
+
+                    <input
+                        type="file"
+                        name="qr_image"
+                        accept=".png,.jpg,.jpeg"
+                        required
+                    >
+
+                </label>
+
+
+                <button
+                    class="primary-button"
+                    type="submit">
+
+                    Analyze QR Code
+
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- OR DIVIDER -->
+
+        <div class="divider">
+
+            <span>OR</span>
+
+        </div>
+
+
+        <!-- CAMERA SCANNER -->
+
+        <div class="camera-option">
+
+            <h3>📷 Scan Using Camera</h3>
+
+            <button
+                class="secondary-button"
+                type="button"
+                id="start-camera">
+
+                Start Camera Scanner
+
+            </button>
+
+
+            <div
+                id="camera-section"
+                style="display: none;">
+
+                <div id="qr-reader"></div>
+
+                <button
+                    class="stop-button"
+                    type="button"
+                    id="stop-camera">
+
+                    Stop Camera
+
+                </button>
+
+            </div>
+
+
+            <p id="scan-status"></p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ====================================== -->
+    <!-- ERROR MESSAGE -->
+    <!-- ====================================== -->
+
+    {% if error %}
+
+    <div class="message error-message">
+
+        <h3>⚠ Analysis Failed</h3>
+
+        <p>
+            {{ error }}
+        </p>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- ====================================== -->
+    <!-- ANALYSIS RESULT -->
+    <!-- ====================================== -->
+
+    {% if result %}
+
+    <div class="result-card">
+
+
+        <!-- RESULT HEADER -->
+
+        <div class="result-header">
+
+            <h2>Security Report</h2>
+
+            <p>
+                QR code analysis completed
+            </p>
+
+        </div>
+
+
+        <!-- ================================== -->
+        <!-- QR CONTENT -->
+        <!-- ================================== -->
+
+        <div class="url-box">
+
+            <span class="section-label">
+                QR CONTENT
+            </span>
+
+            <p>
+                {{ result.content }}
+            </p>
+
+        </div>
+
+
+        <!-- ================================== -->
+        <!-- NON-URL QR CODE -->
+        <!-- ================================== -->
+
+        {% if not result.is_url %}
+
+        <div class="message info-message">
+
+            <h3>ℹ Non-URL QR Code</h3>
+
+            <p>
+                This QR code contains data,
+                but it does not contain an HTTP
+                or HTTPS web URL.
+            </p>
+
+        </div>
+
+
+        <!-- ================================== -->
+        <!-- URL QR CODE -->
+        <!-- ================================== -->
+
+        {% else %}
+
+
+        <!-- ================================== -->
+        <!-- RISK SCORE -->
+        <!-- ================================== -->
+
+        <div class="risk-summary">
+
+            <p class="section-label">
+                OVERALL RISK
+            </p>
+
+
+            <div class="score">
+
+                {{ result.risk.score }}
+
+                <span>
+                    /100
+                </span>
+
+            </div>
+
+
+            <!-- RISK LEVEL -->
+
+            {% if result.risk.risk_level == "LOW" %}
+
+                <div class="risk-badge risk-low">
+                    ● LOW RISK
+                </div>
+
+            {% elif result.risk.risk_level == "MEDIUM" %}
+
+                <div class="risk-badge risk-medium">
+                    ● MEDIUM RISK
+                </div>
+
+            {% else %}
+
+                <div class="risk-badge risk-high">
+                    ● HIGH RISK
+                </div>
+
+            {% endif %}
+
+
+            <!-- RISK BAR -->
+
+            <div class="risk-bar">
+
+                <div
+                    class="risk-progress
+                    {% if result.risk.risk_level == 'LOW' %}
+                        progress-low
+                    {% elif result.risk.risk_level == 'MEDIUM' %}
+                        progress-medium
+                    {% else %}
+                        progress-high
+                    {% endif %}"
+
+                    style="width: {{ result.risk.score }}%;">
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================== -->
+        <!-- URL SECURITY CHECKS -->
+        <!-- ================================== -->
+
+        <div class="checks-section">
+
+            <h3>URL Security Checks</h3>
+
+            <div class="check-grid">
+
+
+                <!-- HTTPS -->
+
+                <div class="check-item">
+
+                    <span>HTTPS</span>
+
+                    {% if result.analysis.https %}
+
+                        <strong class="safe">
+                            ✓ Used
+                        </strong>
+
+                    {% else %}
+
+                        <strong class="warning">
+                            ⚠ Not Used
+                        </strong>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- DIRECT IP -->
+
+                <div class="check-item">
+
+                    <span>
+                        Direct IP Address
+                    </span>
+
+                    {% if result.analysis.ip_address %}
+
+                        <strong class="danger">
+                            ⚠ Detected
+                        </strong>
+
+                    {% else %}
+
+                        <strong class="safe">
+                            ✓ Not Detected
+                        </strong>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- URL LENGTH -->
+
+                <div class="check-item">
+
+                    <span>
+                        URL Length
+                    </span>
+
+                    {% if result.analysis.long_url %}
+
+                        <strong class="warning">
+                            ⚠ Unusually Long
+                        </strong>
+
+                    {% else %}
+
+                        <strong class="safe">
+                            ✓ Normal
+                        </strong>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- URL SHORTENER -->
+
+                <div class="check-item">
+
+                    <span>
+                        URL Shortener
+                    </span>
+
+                    {% if result.analysis.url_shortener %}
+
+                        <strong class="warning">
+                            ⚠ Detected
+                        </strong>
+
+                    {% else %}
+
+                        <strong class="safe">
+                            ✓ Not Detected
+                        </strong>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- @ SYMBOL -->
+
+                <div class="check-item">
+
+                    <span>
+                        @ Symbol
+                    </span>
+
+                    {% if result.analysis.at_symbol %}
+
+                        <strong class="danger">
+                            ⚠ Detected
+                        </strong>
+
+                    {% else %}
+
+                        <strong class="safe">
+                            ✓ Not Detected
+                        </strong>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- EXCESSIVE SUBDOMAINS -->
+
+                <div class="check-item">
+
+                    <span>
+                        Excessive Subdomains
+                    </span>
+
+                    {% if result.analysis.excessive_subdomains %}
+
+                        <strong class="warning">
+                            ⚠ Detected
+                        </strong>
+
+                    {% else %}
+
+                        <strong class="safe">
+                            ✓ Not Detected
+                        </strong>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- PUNYCODE -->
+
+                <div class="check-item">
+
+                    <span>
+                        Punycode Domain
+                    </span>
+
+                    {% if result.analysis.punycode %}
+
+                        <strong class="danger">
+                            ⚠ Detected
+                        </strong>
+
+                    {% else %}
+
+                        <strong class="safe">
+                            ✓ Not Detected
+                        </strong>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- PORT -->
+
+                <div class="check-item">
+
+                    <span>
+                        Suspicious Port
+                    </span>
+
+                    {% if result.analysis.suspicious_port %}
+
+                        <strong class="warning">
+                            ⚠ Detected
+                        </strong>
+
+                    {% else %}
+
+                        <strong class="safe">
+                            ✓ Not Detected
+                        </strong>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- DOUBLE SLASH -->
+
+                <div class="check-item">
+
+                    <span>
+                        URL Path Structure
+                    </span>
+
+                    {% if result.analysis.double_slash %}
+
+                        <strong class="warning">
+                            ⚠ Unusual
+                        </strong>
+
+                    {% else %}
+
+                        <strong class="safe">
+                            ✓ Normal
+                        </strong>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================== -->
+        <!-- DOMAIN ANALYSIS -->
+        <!-- ================================== -->
+
+        <div class="reasons-section">
+
+            <h3>Domain Analysis</h3>
+
+            <div class="check-grid">
+
+
+                <!-- HOSTNAME -->
+
+                <div class="check-item">
+
+                    <span>
+                        Hostname
+                    </span>
+
+                    <strong>
+                        {{ result.domain_analysis.hostname }}
+                    </strong>
+
+                </div>
+
+
+                <!-- REGISTERED DOMAIN -->
+
+                <div class="check-item">
+
+                    <span>
+                        Registered Domain
+                    </span>
+
+                    <strong>
+
+                        {% if result.domain_analysis.suffix %}
+
+                            {{ result.domain_analysis.domain }}.{{ result.domain_analysis.suffix }}
+
+                        {% else %}
+
+                            {{ result.domain_analysis.domain }}
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+
+                <!-- SUBDOMAIN -->
+
+                <div class="check-item">
+
+                    <span>
+                        Subdomain
+                    </span>
+
+                    <strong>
+
+                        {% if result.domain_analysis.subdomain %}
+
+                            {{ result.domain_analysis.subdomain }}
+
+                        {% else %}
+
+                            None
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+
+                <!-- DNS -->
+
+                <div class="check-item">
+
+                    <span>
+                        DNS Resolution
+                    </span>
+
+                    {% if result.domain_analysis.dns_resolves %}
+
+                        <strong class="safe">
+                            ✓ Resolved
+                        </strong>
+
+                    {% else %}
+
+                        <strong class="warning">
+                            ⚠ Not Resolved
+                        </strong>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- HYPHENS -->
+
+                <div class="check-item">
+
+                    <span>
+                        Excessive Hyphens
+                    </span>
+
+                    {% if result.domain_analysis.many_hyphens %}
+
+                        <strong class="warning">
+                            ⚠ Detected
+                        </strong>
+
+                    {% else %}
+
+                        <strong class="safe">
+                            ✓ Not Detected
+                        </strong>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- DIGITS -->
+
+                <div class="check-item">
+
+                    <span>
+                        Excessive Digits
+                    </span>
+
+                    {% if result.domain_analysis.many_digits %}
+
+                        <strong class="warning">
+                            ⚠ Detected
+                        </strong>
+
+                    {% else %}
+
+                        <strong class="safe">
+                            ✓ Not Detected
+                        </strong>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+        <!-- ================================== -->
+<!-- THREAT REPUTATION -->
+<!-- ================================== -->
+
+<div class="reasons-section">
+
+    <h3>Threat Reputation</h3>
+
+    {% if result.reputation.available %}
+
+        <div class="check-grid">
+
+            <div class="check-item">
+
+                <span>
+                    Malicious Detections
+                </span>
+
+                {% if result.reputation.malicious > 0 %}
+
+                    <strong class="danger">
+                        ⚠ {{ result.reputation.malicious }}
+                    </strong>
+
+                {% else %}
+
+                    <strong class="safe">
+                        ✓ 0
+                    </strong>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="check-item">
+
+                <span>
+                    Suspicious Detections
+                </span>
+
+                {% if result.reputation.suspicious > 0 %}
+
+                    <strong class="warning">
+                        ⚠ {{ result.reputation.suspicious }}
+                    </strong>
+
+                {% else %}
+
+                    <strong class="safe">
+                        ✓ 0
+                    </strong>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="check-item">
+
+                <span>
+                    Harmless
+                </span>
+
+                <strong class="safe">
+                    {{ result.reputation.harmless }}
+                </strong>
+
+            </div>
+
+
+            <div class="check-item">
+
+                <span>
+                    Undetected
+                </span>
+
+                <strong>
+                    {{ result.reputation.undetected }}
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="disclaimer">
+
+            <strong>
+                Reputation source:
+            </strong>
+
+            VirusTotal security-engine analysis.
+
+            These detections are an additional security
+            signal and are not an absolute guarantee
+            that a URL is safe or malicious.
+
+        </div>
+
+
+    {% else %}
+
+        <div class="message info-message">
+
+            <h3>
+                Reputation Unavailable
+            </h3>
+
+            <p>
+                {{ result.reputation.error }}
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+        <!-- ================================== -->
+        <!-- SUSPICIOUS KEYWORDS -->
+        <!-- ================================== -->
+
+        <div class="reasons-section">
+
+            <h3>
+                Suspicious Keywords
+            </h3>
+
+
+            {% if result.analysis.suspicious_keywords %}
+
+                <p class="warning-text">
+
+                    ⚠ Detected:
+
+                    {{ result.analysis.suspicious_keywords | join(", ") }}
+
+                </p>
+
+            {% else %}
+
+                <p class="safe-text">
+
+                    ✓ No suspicious keywords detected.
+
+                </p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- ================================== -->
+        <!-- RISK REASONS -->
+        <!-- ================================== -->
+
+        <div class="reasons-section">
+
+            <h3>
+                Why was this score assigned?
+            </h3>
+
+
+            {% if result.risk.reasons %}
+
+                <ul>
+
+                    {% for reason in result.risk.reasons %}
+
+                        <li>
+                            ⚠ {{ reason }}
+                        </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            {% else %}
+
+                <p class="safe-text">
+
+                    ✓ No suspicious indicators were
+                    detected by the current URL
+                    analysis rules.
+
+                </p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- ================================== -->
+        <!-- DISCLAIMER -->
+        <!-- ================================== -->
+
+        <div class="disclaimer">
+
+            <strong>
+                Important:
+            </strong>
+
+            A low risk score does not guarantee
+            that a website is safe.
+
+            The current score is based on URL
+            structure and heuristic security
+            indicators.
+
+        </div>
+
+
+        <!-- END URL RESULT -->
+
+        {% endif %}
+
+
+    </div>
+
+    <!-- END RESULT -->
+
+    {% endif %}
+
+
+    <!-- ====================================== -->
+    <!-- FOOTER -->
+    <!-- ====================================== -->
+
+    <div class="footer">
+
+        <p>
+            QR Security Analyzer •
+            Security analysis before navigation
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ========================================== -->
+<!-- CAMERA QR LIBRARY -->
+<!-- ========================================== -->
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+
+<!-- ========================================== -->
+<!-- CAMERA SCANNER JAVASCRIPT -->
+<!-- ========================================== -->
+
+<script src="{{ url_for('static', filename='js/scanner.js') }}"></script>
+
+
+</body>
+
+</html>

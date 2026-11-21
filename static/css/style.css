@@ -1,0 +1,664 @@
+/* =========================================
+   QR SECURITY ANALYZER
+   Main Stylesheet
+   ========================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+
+    background:
+        radial-gradient(circle at top, #172554 0%, #0b1120 35%, #050816 100%);
+
+    color: #e5e7eb;
+
+    min-height: 100vh;
+}
+
+
+/* =========================================
+   MAIN CONTAINER
+   ========================================= */
+
+.container {
+    width: 92%;
+    max-width: 950px;
+    margin: 0 auto;
+    padding: 45px 0;
+}
+
+
+/* =========================================
+   HEADER
+   ========================================= */
+
+.header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 38px;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+}
+
+.header p {
+    margin-top: 12px;
+    color: #94a3b8;
+    font-size: 17px;
+}
+
+
+/* =========================================
+   MAIN SCANNER CARD
+   ========================================= */
+
+.scanner-card {
+    background: rgba(15, 23, 42, 0.95);
+
+    border: 1px solid #25334d;
+
+    border-radius: 18px;
+
+    padding: 32px;
+
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.scanner-card h2 {
+    margin-top: 0;
+    text-align: center;
+    font-size: 27px;
+    color: #ffffff;
+}
+
+.description {
+    text-align: center;
+    color: #94a3b8;
+    margin-bottom: 30px;
+}
+
+
+/* =========================================
+   UPLOAD AREA
+   ========================================= */
+
+.upload-section h3,
+.camera-option h3 {
+    margin-bottom: 15px;
+    color: #e2e8f0;
+}
+
+.upload-section form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+
+/* File selector */
+
+.file-upload {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 130px;
+
+    padding: 25px;
+
+    border: 2px dashed #334155;
+    border-radius: 14px;
+
+    background: #0b1220;
+
+    cursor: pointer;
+
+    transition: 0.25s;
+}
+
+.file-upload:hover {
+    border-color: #38bdf8;
+    background: #0d1728;
+}
+
+.file-upload span {
+    color: #cbd5e1;
+    font-weight: 600;
+}
+
+.file-upload input {
+    margin-left: 20px;
+    color: #94a3b8;
+}
+
+
+/* =========================================
+   BUTTONS
+   ========================================= */
+
+button {
+    font-family: inherit;
+}
+
+.primary-button {
+    width: 100%;
+
+    border: none;
+    border-radius: 10px;
+
+    padding: 14px 20px;
+
+    background: #2563eb;
+    color: white;
+
+    font-size: 16px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.primary-button:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+
+.secondary-button {
+    width: 100%;
+
+    padding: 14px 20px;
+
+    border: 1px solid #334155;
+    border-radius: 10px;
+
+    background: #111c30;
+    color: #e2e8f0;
+
+    font-size: 16px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.secondary-button:hover {
+    border-color: #38bdf8;
+    background: #17233a;
+}
+
+
+.stop-button {
+    margin-top: 15px;
+
+    padding: 11px 22px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #7f1d1d;
+    color: white;
+
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.stop-button:hover {
+    background: #991b1b;
+}
+
+
+/* =========================================
+   OR DIVIDER
+   ========================================= */
+
+.divider {
+    display: flex;
+    align-items: center;
+
+    margin: 32px 0;
+
+    color: #64748b;
+    font-weight: 700;
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+
+    flex: 1;
+
+    height: 1px;
+
+    background: #273449;
+}
+
+.divider span {
+    margin: 0 18px;
+}
+
+
+/* =========================================
+   CAMERA
+   ========================================= */
+
+.camera-option {
+    text-align: center;
+}
+
+#camera-section {
+    margin-top: 20px;
+}
+
+#qr-reader {
+    width: 100%;
+    max-width: 520px;
+
+    margin: 20px auto;
+
+    padding: 10px;
+
+    background: white;
+
+    border-radius: 14px;
+
+    overflow: hidden;
+}
+
+#qr-reader video {
+    border-radius: 10px;
+}
+
+#scan-status {
+    margin-top: 16px;
+    color: #38bdf8;
+    font-weight: 600;
+}
+
+
+/* =========================================
+   RESULT CARD
+   ========================================= */
+
+.result-card {
+    margin-top: 30px;
+
+    padding: 32px;
+
+    background: rgba(15, 23, 42, 0.97);
+
+    border: 1px solid #25334d;
+
+    border-radius: 18px;
+
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.result-header {
+    border-bottom: 1px solid #273449;
+    padding-bottom: 18px;
+    margin-bottom: 25px;
+}
+
+.result-header h2 {
+    margin: 0;
+    font-size: 27px;
+    color: white;
+}
+
+.result-header p {
+    margin-bottom: 0;
+    color: #94a3b8;
+}
+
+
+/* =========================================
+   QR CONTENT / URL
+   ========================================= */
+
+.url-box {
+    padding: 18px;
+
+    background: #080f1d;
+
+    border: 1px solid #273449;
+    border-radius: 10px;
+
+    margin-bottom: 28px;
+}
+
+.url-box p {
+    margin-bottom: 0;
+
+    color: #cbd5e1;
+
+    overflow-wrap: anywhere;
+
+    font-family: Consolas, monospace;
+}
+
+.section-label {
+    color: #64748b;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    letter-spacing: 1.5px;
+}
+
+
+/* =========================================
+   RISK SCORE
+   ========================================= */
+
+.risk-summary {
+    text-align: center;
+
+    padding: 28px;
+
+    background: #080f1d;
+
+    border-radius: 14px;
+
+    margin-bottom: 30px;
+}
+
+.score {
+    margin: 12px 0;
+
+    font-size: 55px;
+    font-weight: 700;
+
+    color: white;
+}
+
+.score span {
+    font-size: 20px;
+    color: #64748b;
+}
+
+
+/* Risk badges */
+
+.risk-badge {
+    display: inline-block;
+
+    padding: 8px 18px;
+
+    border-radius: 30px;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    margin-bottom: 20px;
+}
+
+.risk-low {
+    color: #4ade80;
+    background: rgba(34, 197, 94, 0.12);
+}
+
+.risk-medium {
+    color: #facc15;
+    background: rgba(234, 179, 8, 0.12);
+}
+
+.risk-high {
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.12);
+}
+
+
+/* =========================================
+   RISK PROGRESS BAR
+   ========================================= */
+
+.risk-bar {
+    width: 100%;
+    height: 10px;
+
+    background: #1e293b;
+
+    border-radius: 20px;
+
+    overflow: hidden;
+}
+
+.risk-progress {
+    height: 100%;
+
+    border-radius: 20px;
+
+    transition: width 0.7s ease;
+}
+
+.progress-low {
+    background: #22c55e;
+}
+
+.progress-medium {
+    background: #eab308;
+}
+
+.progress-high {
+    background: #ef4444;
+}
+
+
+/* =========================================
+   SECURITY CHECKS
+   ========================================= */
+
+.checks-section {
+    margin-top: 30px;
+}
+
+.checks-section h3,
+.reasons-section h3 {
+    color: white;
+    margin-bottom: 18px;
+}
+
+.check-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+}
+
+.check-item {
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 15px;
+
+    padding: 16px;
+
+    background: #080f1d;
+
+    border: 1px solid #273449;
+    border-radius: 10px;
+}
+
+.check-item span {
+    color: #cbd5e1;
+}
+
+.check-item strong {
+    text-align: right;
+}
+
+
+/* Status colors */
+
+.safe {
+    color: #4ade80;
+}
+
+.warning {
+    color: #facc15;
+}
+
+.danger {
+    color: #f87171;
+}
+
+
+/* =========================================
+   REASONS
+   ========================================= */
+
+.reasons-section {
+    margin-top: 30px;
+
+    padding: 22px;
+
+    background: #080f1d;
+
+    border: 1px solid #273449;
+    border-radius: 12px;
+}
+
+.reasons-section ul {
+    margin-bottom: 0;
+    padding-left: 22px;
+}
+
+.reasons-section li {
+    margin: 9px 0;
+    color: #fbbf24;
+}
+
+.safe-text {
+    color: #4ade80;
+}
+
+.warning-text {
+    color: #facc15;
+}
+
+
+/* =========================================
+   DISCLAIMER
+   ========================================= */
+
+.disclaimer {
+    margin-top: 25px;
+
+    padding: 17px;
+
+    border-left: 4px solid #38bdf8;
+
+    background: rgba(14, 165, 233, 0.08);
+
+    color: #94a3b8;
+
+    border-radius: 6px;
+}
+
+.disclaimer strong {
+    color: #38bdf8;
+}
+
+
+/* =========================================
+   MESSAGES / ERRORS
+   ========================================= */
+
+.message {
+    margin-top: 25px;
+
+    padding: 20px;
+
+    border-radius: 12px;
+}
+
+.error-message {
+    border: 1px solid #7f1d1d;
+    background: rgba(127, 29, 29, 0.2);
+}
+
+.error-message h3 {
+    color: #f87171;
+    margin-top: 0;
+}
+
+.info-message {
+    border: 1px solid #1e40af;
+    background: rgba(30, 64, 175, 0.15);
+}
+
+.info-message h3 {
+    color: #60a5fa;
+}
+
+
+/* =========================================
+   FOOTER
+   ========================================= */
+
+.footer {
+    text-align: center;
+
+    margin-top: 30px;
+
+    color: #475569;
+
+    font-size: 13px;
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+   ========================================= */
+
+@media (max-width: 700px) {
+
+    .container {
+        width: 94%;
+        padding: 25px 0;
+    }
+
+    .header h1 {
+        font-size: 29px;
+    }
+
+    .scanner-card,
+    .result-card {
+        padding: 20px;
+    }
+
+    .check-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .file-upload {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .file-upload input {
+        margin-left: 0;
+    }
+
+    .score {
+        font-size: 45px;
+    }
+}
