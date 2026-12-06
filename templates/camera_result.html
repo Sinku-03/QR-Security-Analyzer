@@ -4,49 +4,116 @@
 <head>
     <meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-    <title>Camera Scan Result | QR Security Analyzer</title>
+    <title>Security Report | QR Security Analyzer</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
 </head>
 
 
 <body>
 
-<div class="container">
 
-    <!-- HEADER -->
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
 
-    <div class="header">
+<header class="navbar">
 
-        <h1>🛡 QR Security Analyzer</h1>
+    <div class="nav-container">
 
-        <p>
-            Camera scan security report
-        </p>
+        <div class="brand">
+
+            <div class="brand-icon">
+                Q
+            </div>
+
+            <div>
+
+                <h1>
+                    QR Security Analyzer
+                </h1>
+
+                <span>
+                    Scan smarter. Browse safer.
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="status-badge">
+
+            <span class="status-dot"></span>
+
+            Security Engine Active
+
+        </div>
 
     </div>
 
+</header>
 
-    <!-- RESULT -->
 
-    <div class="result-card">
 
-        <div class="result-header">
+<!-- =====================================================
+     MAIN
+===================================================== -->
 
-            <h2>Security Report</h2>
+<main class="main-container result-page">
+
+
+    <!-- PAGE HEADING -->
+
+    <section class="result-page-heading">
+
+        <div>
+
+            <span class="section-label">
+                SECURITY REPORT
+            </span>
+
+            <h2>
+                QR Analysis Result
+            </h2>
 
             <p>
-                QR code successfully scanned using camera
+                Review the security findings before
+                opening the scanned destination.
             </p>
 
         </div>
 
 
-        <div id="camera-result">
+        <button
+            class="secondary-button scan-again-top"
+            type="button"
+            onclick="window.location.href='/'"
+        >
+            ← Scan Another QR
+        </button>
+
+    </section>
+
+
+
+    <!-- =================================================
+         RESULT CONTENT
+    ================================================== -->
+
+    <div id="camera-result">
+
+        <div class="result-loading">
+
+            <div class="loading-dot"></div>
 
             <p>
                 Loading security analysis...
@@ -54,31 +121,73 @@
 
         </div>
 
+    </div>
+
+
+
+    <!-- =================================================
+         BOTTOM ACTION
+    ================================================== -->
+
+    <div class="result-actions">
 
         <button
             class="primary-button"
             type="button"
-            onclick="window.location.href='/'">
-
+            onclick="window.location.href='/'"
+        >
             Scan Another QR Code
-
+            <span>→</span>
         </button>
 
     </div>
 
 
-    <div class="footer">
+</main>
 
-        <p>
-            QR Security Analyzer • Security analysis before navigation
-        </p>
+
+
+<!-- =====================================================
+     FOOTER
+===================================================== -->
+
+<footer>
+
+    <div class="footer-container">
+
+        <div>
+
+            <strong>
+                QR Security Analyzer
+            </strong>
+
+            <p>
+                Security analysis before navigation.
+            </p>
+
+        </div>
+
+
+        <div class="footer-status">
+
+            <span class="status-dot"></span>
+
+            Analyzer Online
+
+        </div>
 
     </div>
 
-</div>
+</footer>
 
+
+
+<!-- =====================================================
+     RESULT SCRIPT
+===================================================== -->
 
 <script>
+
 
 const resultContainer =
     document.getElementById("camera-result");
@@ -88,169 +197,488 @@ const storedResult =
     sessionStorage.getItem("scanResult");
 
 
+
+/* =====================================================
+   NO RESULT
+===================================================== */
+
 if (!storedResult) {
 
     resultContainer.innerHTML = `
-        <div class="message error-message">
 
-            <h3>⚠ No Result Found</h3>
+        <div class="result-message-card">
 
-            <p>
-                No camera scan result is available.
-            </p>
+            <div class="result-message-icon warning-icon">
+                !
+            </div>
+
+            <div>
+
+                <span class="section-label">
+                    NO DATA
+                </span>
+
+                <h3>
+                    No Scan Result Found
+                </h3>
+
+                <p>
+                    No camera scan result is currently
+                    available. Return to the scanner and
+                    scan a QR code again.
+                </p>
+
+            </div>
 
         </div>
     `;
 
-} else {
+}
 
-    const result =
-        JSON.parse(storedResult);
+else {
 
-    displayResult(result);
+    try {
+
+        const result =
+            JSON.parse(storedResult);
+
+        displayResult(result);
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        resultContainer.innerHTML = `
+
+            <div class="result-message-card">
+
+                <div class="result-message-icon warning-icon">
+                    !
+                </div>
+
+                <div>
+
+                    <span class="section-label">
+                        ERROR
+                    </span>
+
+                    <h3>
+                        Unable to Read Scan Result
+                    </h3>
+
+                    <p>
+                        The stored analysis result could
+                        not be loaded. Please scan the
+                        QR code again.
+                    </p>
+
+                </div>
+
+            </div>
+        `;
+
+    }
+
 }
 
 
+
+/* =====================================================
+   DISPLAY RESULT
+===================================================== */
+
 function displayResult(result) {
+
 
     let html = `
 
-        <div class="url-box">
+        <!-- QR CONTENT -->
 
-            <span class="section-label">
-                QR CONTENT
-            </span>
+        <section class="result-url-card">
 
-            <p>
-                ${escapeHTML(result.content)}
-            </p>
+            <div class="result-card-heading">
 
-        </div>
+                <div>
+
+                    <span class="section-label">
+                        SCANNED CONTENT
+                    </span>
+
+                    <h3>
+                        QR Destination
+                    </h3>
+
+                </div>
+
+
+                <div class="content-type-badge">
+
+                    ${
+                        result.is_url
+                        ? "WEB URL"
+                        : "TEXT / DATA"
+                    }
+
+                </div>
+
+            </div>
+
+
+            <div class="url-display">
+
+                <span class="url-icon">
+                    ↗
+                </span>
+
+                <p>
+                    ${escapeHTML(result.content)}
+                </p>
+
+            </div>
+
+        </section>
     `;
 
 
-    // ---------------------------------
-    // QR DOES NOT CONTAIN URL
-    // ---------------------------------
+
+    /* =================================================
+       NON-URL QR
+    ================================================= */
 
     if (!result.is_url) {
 
         html += `
 
-            <div class="message info-message">
+            <section class="result-message-card">
 
-                <h3>ℹ Non-URL QR Code</h3>
+                <div class="result-message-icon info-icon">
+                    i
+                </div>
 
-                <p>
-                    This QR code contains data,
-                    but it does not contain an
-                    HTTP or HTTPS web URL.
-                </p>
 
-            </div>
+                <div>
+
+                    <span class="section-label">
+                        INFORMATION
+                    </span>
+
+                    <h3>
+                        Non-URL QR Code
+                    </h3>
+
+                    <p>
+
+                        This QR code contains data, but it
+                        does not contain an HTTP or HTTPS
+                        web address.
+
+                        URL-based security analysis is
+                        therefore not required.
+
+                    </p>
+
+                </div>
+
+            </section>
         `;
 
-        resultContainer.innerHTML = html;
+
+        resultContainer.innerHTML =
+            html;
 
         return;
     }
 
 
+
+    /* =================================================
+       RISK INFORMATION
+    ================================================= */
+
     const level =
         result.risk.risk_level;
 
 
+    const score =
+        Number(result.risk.score) || 0;
+
+
     let riskClass;
     let progressClass;
+    let riskMessage;
+    let riskSymbol;
+
 
 
     if (level === "LOW") {
 
-        riskClass = "risk-low";
-        progressClass = "progress-low";
+        riskClass =
+            "risk-low";
 
-    } else if (level === "MEDIUM") {
+        progressClass =
+            "progress-low";
 
-        riskClass = "risk-medium";
-        progressClass = "progress-medium";
+        riskSymbol =
+            "✓";
 
-    } else {
+        riskMessage =
+            "No major suspicious URL indicators were detected.";
 
-        riskClass = "risk-high";
-        progressClass = "progress-high";
+    }
+
+    else if (level === "MEDIUM") {
+
+        riskClass =
+            "risk-medium";
+
+        progressClass =
+            "progress-medium";
+
+        riskSymbol =
+            "!";
+
+        riskMessage =
+            "Some suspicious indicators were detected. Proceed carefully.";
+
+    }
+
+    else {
+
+        riskClass =
+            "risk-high";
+
+        progressClass =
+            "progress-high";
+
+        riskSymbol =
+            "!";
+
+        riskMessage =
+            "Multiple suspicious indicators were detected. Avoid opening this link unless you trust the source.";
+
     }
 
 
-    // ---------------------------------
-    // RISK SCORE
-    // ---------------------------------
+
+    /* =================================================
+       RISK SUMMARY
+    ================================================= */
 
     html += `
 
-        <div class="risk-summary">
-
-            <p class="section-label">
-                OVERALL RISK
-            </p>
-
-            <div class="score">
-
-                ${result.risk.score}
-
-                <span>
-                    /100
-                </span>
-
-            </div>
+        <section class="risk-dashboard">
 
 
-            <div class="risk-badge ${riskClass}">
+            <!-- SCORE -->
 
-                ● ${escapeHTML(level)} RISK
+            <div class="risk-score-card ${riskClass}">
 
-            </div>
+                <div class="risk-status-top">
+
+                    <span class="section-label">
+                        OVERALL RISK
+                    </span>
+
+                    <span class="risk-status-pill">
+
+                        ${riskSymbol}
+
+                        ${escapeHTML(level)}
+                        RISK
+
+                    </span>
+
+                </div>
 
 
-            <div class="risk-bar">
+                <div class="risk-score-content">
 
-                <div
-                    class="risk-progress ${progressClass}"
-                    style="width:
-                    ${result.risk.score}%;">
+
+                    <div class="risk-score-number">
+
+                        ${score}
+
+                        <span>
+                            /100
+                        </span>
+
+                    </div>
+
+
+                    <p>
+                        ${escapeHTML(riskMessage)}
+                    </p>
+
+
+                </div>
+
+
+                <div class="risk-bar">
+
+                    <div
+                        class="risk-progress ${progressClass}"
+                        style="width: ${Math.min(
+                            100,
+                            Math.max(
+                                0,
+                                score
+                            )
+                        )}%;"
+                    >
+                    </div>
+
                 </div>
 
             </div>
 
-        </div>
+
+
+            <!-- QUICK SUMMARY -->
+
+            <div class="quick-summary-card">
+
+                <span class="section-label">
+                    QUICK SUMMARY
+                </span>
+
+
+                <h3>
+                    Analysis Overview
+                </h3>
+
+
+                <div class="summary-row">
+
+                    <span>
+                        Risk Level
+                    </span>
+
+                    <strong class="${riskClass}">
+                        ${escapeHTML(level)}
+                    </strong>
+
+                </div>
+
+
+                <div class="summary-row">
+
+                    <span>
+                        Risk Score
+                    </span>
+
+                    <strong>
+                        ${score}/100
+                    </strong>
+
+                </div>
+
+
+                <div class="summary-row">
+
+                    <span>
+                        HTTPS
+                    </span>
+
+                    <strong class="${
+                        result.analysis.https
+                        ? "safe"
+                        : "warning"
+                    }">
+
+                        ${
+                            result.analysis.https
+                            ? "✓ Used"
+                            : "⚠ Not Used"
+                        }
+
+                    </strong>
+
+                </div>
+
+
+                <div class="summary-row">
+
+                    <span>
+                        Suspicious Keywords
+                    </span>
+
+                    <strong class="${
+                        result.analysis
+                            .suspicious_keywords
+                            .length > 0
+                        ? "warning"
+                        : "safe"
+                    }">
+
+                        ${
+                            result.analysis
+                                .suspicious_keywords
+                                .length
+                        }
+
+                        detected
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+        </section>
     `;
 
 
-    // ---------------------------------
-    // SECURITY CHECKS
-    // ---------------------------------
+
+    /* =================================================
+       SECURITY CHECKS
+    ================================================= */
 
     html += `
 
-        <div class="checks-section">
+        <section class="report-section">
 
-            <h3>
-                Security Checks
-            </h3>
+            <div class="report-section-heading">
 
-            <div class="check-grid">
+                <div>
+
+                    <span class="section-label">
+                        URL INSPECTION
+                    </span>
+
+                    <h3>
+                        Security Checks
+                    </h3>
+
+                </div>
+
+
+                <p>
+                    Individual indicators found during
+                    analysis of the scanned URL.
+                </p>
+
+            </div>
+
+
+            <div class="security-check-grid">
 
 
                 ${createCheck(
-                    "HTTPS",
+                    "HTTPS Connection",
+                    "Checks whether encrypted HTTPS is used.",
                     result.analysis.https,
-                    "Used",
-                    "Not Used",
+                    "HTTPS Used",
+                    "HTTPS Not Used",
                     true
                 )}
 
 
                 ${createCheck(
                     "Direct IP Address",
+                    "Detects links using an IP instead of a domain.",
                     result.analysis.ip_address,
                     "Detected",
                     "Not Detected"
@@ -259,6 +687,7 @@ function displayResult(result) {
 
                 ${createCheck(
                     "URL Length",
+                    "Checks for unusually long URLs.",
                     result.analysis.long_url,
                     "Unusually Long",
                     "Normal"
@@ -267,6 +696,7 @@ function displayResult(result) {
 
                 ${createCheck(
                     "URL Shortener",
+                    "Detects shortened links that hide destinations.",
                     result.analysis.url_shortener,
                     "Detected",
                     "Not Detected"
@@ -275,6 +705,7 @@ function displayResult(result) {
 
                 ${createCheck(
                     "@ Symbol",
+                    "Checks for potentially misleading @ symbols.",
                     result.analysis.at_symbol,
                     "Detected",
                     "Not Detected"
@@ -283,6 +714,7 @@ function displayResult(result) {
 
                 ${createCheck(
                     "Excessive Subdomains",
+                    "Checks for unusually complex domain structures.",
                     result.analysis.excessive_subdomains,
                     "Detected",
                     "Not Detected"
@@ -291,6 +723,7 @@ function displayResult(result) {
 
                 ${createCheck(
                     "Punycode Domain",
+                    "Detects encoded domains that may imitate trusted sites.",
                     result.analysis.punycode,
                     "Detected",
                     "Not Detected"
@@ -299,6 +732,7 @@ function displayResult(result) {
 
                 ${createCheck(
                     "Suspicious Port",
+                    "Checks for unusual network ports.",
                     result.analysis.suspicious_port,
                     "Detected",
                     "Not Detected"
@@ -307,103 +741,202 @@ function displayResult(result) {
 
                 ${createCheck(
                     "URL Path Structure",
+                    "Checks for unusual double-slash path patterns.",
                     result.analysis.double_slash,
                     "Unusual",
                     "Normal"
                 )}
 
+
             </div>
 
-        </div>
+        </section>
     `;
 
 
-    // ---------------------------------
-    // KEYWORDS
-    // ---------------------------------
+
+    /* =================================================
+       KEYWORDS
+    ================================================= */
 
     html += `
 
-        <div class="reasons-section">
+        <section class="report-section">
 
-            <h3>
-                Suspicious Keywords
-            </h3>
+            <div class="report-section-heading">
+
+                <div>
+
+                    <span class="section-label">
+                        CONTENT SIGNALS
+                    </span>
+
+                    <h3>
+                        Suspicious Keywords
+                    </h3>
+
+                </div>
+
+            </div>
     `;
+
 
 
     if (
         result.analysis
-            .suspicious_keywords.length > 0
+            .suspicious_keywords
+            .length > 0
     ) {
 
         html += `
 
-            <p class="warning-text">
+            <div class="keyword-warning">
 
-                ⚠ Detected:
-                ${escapeHTML(
-                    result.analysis
-                        .suspicious_keywords
-                        .join(", ")
-                )}
+                <div class="finding-icon warning-finding">
+                    !
+                </div>
 
-            </p>
+
+                <div>
+
+                    <strong>
+                        Suspicious words detected
+                    </strong>
+
+                    <p>
+
+                        ${escapeHTML(
+                            result.analysis
+                                .suspicious_keywords
+                                .join(", ")
+                        )}
+
+                    </p>
+
+                </div>
+
+            </div>
         `;
 
-    } else {
+    }
+
+    else {
 
         html += `
 
-            <p class="safe-text">
+            <div class="keyword-safe">
 
-                ✓ No suspicious keywords detected.
+                <div class="finding-icon safe-finding">
+                    ✓
+                </div>
 
-            </p>
+
+                <div>
+
+                    <strong>
+                        No suspicious keywords detected
+                    </strong>
+
+                    <p>
+                        No common phishing-related
+                        keywords were identified in
+                        this URL.
+                    </p>
+
+                </div>
+
+            </div>
         `;
+
     }
 
 
     html += `
-        </div>
+        </section>
     `;
 
 
-    // ---------------------------------
-    // REASONS
-    // ---------------------------------
+
+    /* =================================================
+       SCORE REASONS
+    ================================================= */
 
     html += `
 
-        <div class="reasons-section">
+        <section class="report-section">
 
-            <h3>
-                Why was this score assigned?
-            </h3>
+            <div class="report-section-heading">
 
-            <ul id="reason-list">
-            </ul>
+                <div>
 
-        </div>
+                    <span class="section-label">
+                        RISK EXPLANATION
+                    </span>
+
+                    <h3>
+                        Why was this score assigned?
+                    </h3>
+
+                </div>
+
+            </div>
 
 
-        <div class="disclaimer">
+            <div
+                id="reason-list"
+                class="reason-list"
+            >
+            </div>
 
-            <strong>
-                Important:
-            </strong>
+        </section>
 
-            A low risk score does not guarantee
-            that a website is safe. The current
-            score is based on URL structure and
-            heuristic security indicators.
 
-        </div>
+
+        <!-- DISCLAIMER -->
+
+        <section class="security-disclaimer">
+
+            <div class="disclaimer-symbol">
+                i
+            </div>
+
+
+            <div>
+
+                <strong>
+                    Security Notice
+                </strong>
+
+                <p>
+
+                    A low risk score does not guarantee
+                    that a website is completely safe.
+
+                    This score is based on URL structure
+                    and heuristic security indicators.
+
+                    Always verify unknown QR codes and
+                    links before entering passwords,
+                    payment information or other
+                    sensitive data.
+
+                </p>
+
+            </div>
+
+        </section>
     `;
 
 
-    resultContainer.innerHTML = html;
 
+    resultContainer.innerHTML =
+        html;
+
+
+
+    /* =================================================
+       POPULATE REASONS SAFELY
+    ================================================= */
 
     const reasonList =
         document.getElementById(
@@ -411,120 +944,263 @@ function displayResult(result) {
         );
 
 
-    if (result.risk.reasons.length === 0) {
+    if (
+        !result.risk.reasons ||
+        result.risk.reasons.length === 0
+    ) {
 
         const item =
-            document.createElement("li");
+            document.createElement("div");
+
 
         item.className =
-            "safe-text";
+            "reason-item safe-reason";
 
-        item.textContent =
-            "✓ No suspicious indicators detected.";
+
+        item.innerHTML = `
+
+            <span class="reason-symbol">
+                ✓
+            </span>
+
+            <div>
+
+                <strong>
+                    No suspicious indicators detected
+                </strong>
+
+                <p>
+                    The current URL checks did not
+                    identify indicators that increased
+                    the risk score.
+                </p>
+
+            </div>
+        `;
+
 
         reasonList.appendChild(item);
 
-    } else {
+    }
+
+    else {
 
         result.risk.reasons.forEach(
             function (reason) {
 
                 const item =
-                    document.createElement("li");
+                    document.createElement("div");
 
-                item.textContent =
-                    "⚠ " + reason;
 
-                reasonList.appendChild(item);
+                item.className =
+                    "reason-item warning-reason";
+
+
+                const symbol =
+                    document.createElement("span");
+
+
+                symbol.className =
+                    "reason-symbol";
+
+
+                symbol.textContent =
+                    "!";
+
+
+                const textContainer =
+                    document.createElement("div");
+
+
+                const heading =
+                    document.createElement("strong");
+
+
+                heading.textContent =
+                    "Security indicator detected";
+
+
+                const description =
+                    document.createElement("p");
+
+
+                description.textContent =
+                    reason;
+
+
+                textContainer.appendChild(
+                    heading
+                );
+
+
+                textContainer.appendChild(
+                    description
+                );
+
+
+                item.appendChild(
+                    symbol
+                );
+
+
+                item.appendChild(
+                    textContainer
+                );
+
+
+                reasonList.appendChild(
+                    item
+                );
+
             }
         );
+
     }
+
 }
 
 
-// ---------------------------------
-// CREATE SECURITY CHECK
-// ---------------------------------
+
+/* =====================================================
+   CREATE SECURITY CHECK
+===================================================== */
 
 function createCheck(
     name,
+    description,
     detected,
     detectedText,
     safeText,
     reverse = false
 ) {
 
+
     let className;
     let symbol;
     let text;
+
 
 
     if (reverse) {
 
         if (detected) {
 
-            className = "safe";
-            symbol = "✓";
-            text = detectedText;
+            className =
+                "safe";
 
-        } else {
+            symbol =
+                "✓";
 
-            className = "warning";
-            symbol = "⚠";
-            text = safeText;
+            text =
+                detectedText;
+
         }
 
-    } else {
+        else {
+
+            className =
+                "warning";
+
+            symbol =
+                "!";
+
+            text =
+                safeText;
+
+        }
+
+    }
+
+    else {
 
         if (detected) {
 
-            className = "warning";
-            symbol = "⚠";
-            text = detectedText;
+            className =
+                "warning";
 
-        } else {
+            symbol =
+                "!";
 
-            className = "safe";
-            symbol = "✓";
-            text = safeText;
+            text =
+                detectedText;
+
         }
+
+        else {
+
+            className =
+                "safe";
+
+            symbol =
+                "✓";
+
+            text =
+                safeText;
+
+        }
+
     }
+
 
 
     return `
 
-        <div class="check-item">
+        <div class="security-check-card">
 
-            <span>
+
+            <div class="check-card-top">
+
+                <span class="check-symbol ${className}">
+
+                    ${symbol}
+
+                </span>
+
+
+                <span class="check-result ${className}">
+
+                    ${escapeHTML(text)}
+
+                </span>
+
+            </div>
+
+
+            <h4>
                 ${escapeHTML(name)}
-            </span>
+            </h4>
 
-            <strong class="${className}">
 
-                ${symbol}
-                ${escapeHTML(text)}
+            <p>
+                ${escapeHTML(description)}
+            </p>
 
-            </strong>
 
         </div>
     `;
+
 }
 
 
-// ---------------------------------
-// ESCAPE UNTRUSTED QR CONTENT
-// ---------------------------------
+
+/* =====================================================
+   ESCAPE UNTRUSTED QR CONTENT
+===================================================== */
 
 function escapeHTML(value) {
 
     const div =
         document.createElement("div");
 
+
     div.textContent =
         String(value);
 
+
     return div.innerHTML;
+
 }
+
 
 </script>
 
